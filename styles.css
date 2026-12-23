@@ -1,0 +1,158 @@
+/* Чёрная тема: кнопки в духе Duolingo */
+:root {
+  --ink: #000; --board: #161617; --line: #2e2e31; --snow: #f5f5f7; --muted: #98989d;
+  --lime: #58cc02; --lime-edge: #58a700; --sky: #1cb0f6; --sky-edge: #1899d6;
+  --gold: #ffc800; --gold-edge: #d7a700; --red: #ff4b4b; --red-edge: #ea2b2b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; overflow-x: clip; }
+body { background: var(--ink); color: var(--snow); font: 500 17px/1.55 Nunito, 'Segoe UI', Arial, sans-serif; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-weight: 900; line-height: 1.12; letter-spacing: -.02em; }
+
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(16px, 4vw, 48px); background: rgba(0,0,0,.82); backdrop-filter: blur(10px); border-bottom: 2px solid var(--board); }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 900; color: var(--lime); }
+.logo img { height: 36px; width: auto; transition: transform .3s; }
+.logo:hover img { transform: translateX(4px) rotate(-4deg); }
+.top nav { display: flex; gap: 4px; }
+.top nav a { padding: 7px 16px; border-radius: 12px; font-weight: 800; color: var(--muted); border: 2px solid transparent; transition: color .2s, background .2s; }
+.top nav a:hover { color: var(--snow); }
+.top nav a.on { color: var(--sky); border-color: var(--sky-edge); background: #08222f; }
+
+.btn { --edge: var(--line); display: inline-block; border: 0; border-radius: 16px; padding: 14px 30px; font: 900 16px/1.2 Nunito, 'Segoe UI', sans-serif; text-transform: uppercase; letter-spacing: .05em; text-align: center; cursor: pointer; box-shadow: 0 5px 0 var(--edge); transition: transform .1s, box-shadow .1s, filter .2s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+.btn.lime { --edge: var(--lime-edge); background: var(--lime); color: var(--ink); }
+.btn.ghost { background: var(--ink); color: var(--sky); border: 2px solid var(--line); }
+.btn.small { padding: 9px 20px; font-size: 14px; }
+.btn[hidden] { display: none; }
+
+.hero { display: grid; justify-items: center; text-align: center; padding: 56px 16px 0; }
+.badge { display: inline-flex; gap: 10px; align-items: center; border: 2px solid var(--line); border-radius: 99px; padding: 5px 16px 5px 6px; font-size: 14px; font-weight: 800; }
+.badge b { background: var(--gold); color: var(--ink); border-radius: 99px; padding: 1px 10px; }
+h1 { font-size: clamp(36px, 6.4vw, 76px); margin-top: 28px; }
+h1 span { display: block; color: var(--lime); }
+.sub { max-width: 34em; margin-top: 18px; color: var(--muted); font-size: 19px; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 30px; }
+
+/* Рабочий стол: монитор, MacBook и телефон. Всё в процентах, поэтому тянется вместе с блоком */
+.setup { position: relative; width: min(1140px, 100%); aspect-ratio: 100 / 62; margin-top: 56px; }
+.setup::before { content: ''; position: absolute; inset: 4% 12% 20%; background: radial-gradient(closest-side, rgba(28,176,246,.3), transparent); }
+.setup img { position: absolute; height: auto; }
+.setup .monitor { top: 0; left: 20%; width: 66%; }
+.setup .macbook { left: 0; bottom: 0; width: 45%; }
+.setup .phone { right: 1%; bottom: 0; width: 15.5%; }
+
+/* Кружки уровней на карте истории */
+.node { width: 70px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; }
+@keyframes pulse { 50% { scale: 1.09; } }
+
+.marquee { overflow: hidden; margin-top: 72px; border-block: 2px solid var(--board); padding: 18px 0; }
+.marquee > div { display: flex; width: max-content; animation: slide 40s linear infinite; }
+.marquee img { width: 130px; height: 130px; object-fit: contain; margin-right: 44px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.how, .history, .board, .faq { max-width: 1060px; margin: 0 auto; padding: 100px 20px 0; }
+.title { font-size: clamp(30px, 4.4vw, 48px); text-align: center; }
+.lead { text-align: center; color: var(--muted); margin-top: 10px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; margin-top: 56px; }
+.row:nth-of-type(even) .art { order: -1; }
+.row h3 { font-size: clamp(25px, 3vw, 34px); margin: 4px 0 10px; }
+.row p { color: var(--muted); }
+.row .kicker { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; font-size: 14px; }
+.kicker.sky { color: var(--sky); }
+.kicker.lime { color: var(--lime); }
+.kicker.gold { color: var(--gold); }
+.art { display: grid; place-items: center; padding: 26px; border-radius: 28px; border: 2px solid var(--line); border-bottom-width: 6px; }
+.art img { width: min(260px, 100%); height: 260px; object-fit: contain; animation: float 4.5s ease-in-out infinite; }
+.art.sky { background: #08222f; }
+.art.lime { background: #1d371f; }
+.art.gold { background: #33301a; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* iPhone 18 Pro, повёрнутый боком */
+.iphone { position: relative; max-width: 940px; margin: 52px auto 0; padding: 11px; border-radius: 62px; background: #050505; border: 3px solid #5d5f63; box-shadow: inset 0 0 0 2px #1d1e20, 0 30px 80px rgba(28,176,246,.18); }
+.iphone::before, .iphone::after { content: ''; position: absolute; height: 5px; border-radius: 3px; background: #5d5f63; }
+.iphone::before { left: 17%; width: 17%; top: -8px; }
+.iphone::after { right: 24%; width: 12%; bottom: -8px; }
+.screen { border-radius: 48px; overflow: hidden; background: #131f24; padding: 0 2% 0 5.5%; }
+.screen img { display: block; width: 100%; height: auto; }
+.island { position: absolute; left: 2.2%; top: 50%; translate: 0 -50%; width: 2.4%; height: 19%; border-radius: 99px; background: #000; z-index: 1; }
+.road { list-style: none; margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.stop { display: grid; }
+.card { background: var(--ink); border: 2px solid var(--line); border-bottom-width: 6px; border-radius: 22px; padding: 22px; }
+.card small { color: var(--sky); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+.card h3 { font-size: 23px; margin: 4px 0 6px; }
+.card p { color: var(--muted); }
+
+.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; align-items: start; }
+.column { --tone: var(--sky); border: 2px solid var(--line); border-bottom-width: 6px; border-radius: 24px; overflow: hidden; }
+.column:nth-child(1) { --tone: var(--lime); }
+.column:nth-child(2) { --tone: var(--gold); }
+.column header { background: var(--tone); color: var(--ink); padding: 16px 22px; line-height: 1.3; }
+.column h3 { font-size: 24px; }
+.column.live h3::after { content: ''; display: inline-block; width: 11px; height: 11px; margin-left: 10px; border-radius: 50%; background: var(--ink); animation: blink 1s infinite alternate; }
+@keyframes blink { to { opacity: .2; } }
+.column ul { list-style: none; padding: 6px 22px; }
+.column li { padding: 14px 0; border-bottom: 2px solid var(--board); }
+.column li:last-child { border: 0; }
+
+.faq { max-width: 760px; }
+#faq-list { margin-top: 36px; display: grid; gap: 14px; }
+.faq details { border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 18px; padding: 0 22px; }
+.faq summary { cursor: pointer; list-style: none; padding: 17px 0; font-weight: 800; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::after { content: '+'; color: var(--sky); font-size: 24px; line-height: 1; }
+.faq details[open] summary::after { content: '–'; }
+.faq details p { color: var(--muted); padding-bottom: 18px; }
+
+footer { display: grid; justify-items: center; gap: 22px; margin-top: 120px; padding: 60px 20px 36px; text-align: center; background: var(--board); }
+footer img { width: 150px; animation: float 3s ease-in-out infinite; }
+footer h2 { font-size: clamp(28px, 4vw, 44px); }
+footer p { color: var(--muted); font-size: 14px; }
+
+/* Появление при прокрутке: классы вешает app.js */
+.js .anim { opacity: 0; translate: 0 56px; scale: .96; transition: opacity .7s ease, translate .8s cubic-bezier(.2,1.2,.4,1), scale .8s cubic-bezier(.2,1.2,.4,1), transform .3s, filter .2s; transition-delay: var(--delay, 0s); }
+.js .anim.from-left { translate: -70px 0; }
+.js .anim.from-right { translate: 70px 0; }
+.js .anim.pop { translate: 0 0; scale: .2; }
+.js .anim.above { translate: 0 -56px; }
+.js .anim.from-left.above { translate: -70px 0; }
+.js .anim.from-right.above { translate: 70px 0; }
+.js .anim.on { opacity: 1; translate: 0 0; scale: 1; }
+
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; }
+  .top nav { order: 3; width: 100%; overflow-x: auto; }
+  .top nav a { padding: 4px 10px; font-size: 15px; white-space: nowrap; }
+  .row { grid-template-columns: 1fr; gap: 18px; }
+  .row:nth-of-type(even) .art { order: 0; }
+  .columns { grid-template-columns: 1fr; }
+  .iphone { padding: 6px; border-radius: 30px; }
+  .screen { border-radius: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Блоки, которые можно добавить в редакторе */
+.custom { max-width: 760px; margin: 0 auto; padding: 100px 20px 0; display: grid; gap: 18px; justify-items: center; text-align: center; }
+.custom h2 { font-size: clamp(30px, 4.4vw, 48px); }
+.custom img, main > img { max-width: 100%; border-radius: 22px; }
+/* Цвет колонки, выбранный в редакторе */
+.column.tone-lime { --tone: var(--lime); }
+.column.tone-gold { --tone: var(--gold); }
+.column.tone-sky { --tone: var(--sky); }
+.stop > img { max-height: 150px; }
+.js .anim.pop-soft { translate: 0 90px; scale: .8; }
+.js .anim.pop-soft.on { translate: 0 0; scale: 1; }
+
+/* Отдельные страницы: короткая страница всё равно прижимает подвал к низу */
+body { min-height: 100svh; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; }
+main > section:first-child:not(.hero) { padding-top: 56px; }
+
+/* Пункты меню не переносятся на вторую строку на средних экранах */
+.top nav a { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 980px) { .top nav a { padding-inline: 9px; font-size: 16px; } }

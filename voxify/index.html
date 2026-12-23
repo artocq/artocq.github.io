@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/voxify/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Voxify">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=97c7b3b70545">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=97c7b3b70545">
+
+  <title>Voxify</title>
+  <link rel="preload" as="image" href="splash/voxify_wordmark.webp">
+  <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+  <script>
+    (() => {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg || !tg.initData) return;
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#131F23');
+        tg.setBackgroundColor('#131F23');
+        tg.disableVerticalSwipes();
+      } catch (_) {}
+      // On phones hide Telegram's title bar (the app name) by going fullscreen;
+      // the app pads itself by window.voxifyTopInset to clear Telegram's buttons.
+      const update = () => {
+        const safe = (tg.safeAreaInset && tg.safeAreaInset.top) || 0;
+        const content = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0;
+        window.voxifyTopInset = tg.isFullscreen ? safe + content : 0;
+        window.dispatchEvent(new Event('resize'));
+      };
+      try {
+        ['fullscreenChanged', 'fullscreenFailed', 'safeAreaChanged', 'contentSafeAreaChanged']
+          .forEach(name => tg.onEvent(name, update));
+        const phone = tg.platform === 'android' || tg.platform === 'ios';
+        if (phone && tg.isVersionAtLeast('8.0') && !tg.isFullscreen) {
+          tg.requestFullscreen();
+        }
+        update();
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="manifest" href="manifest.json?v=97c7b3b70545">
+
+
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+
+
+
+
+  <script src="splash/integral.js?v=2" defer></script>
+  <style id="splash-screen-style">
+    html { height: 100%; }
+    body { margin: 0; min-height: 100%; background: #131F24; }
+    #splash {
+      --word-width: 81%;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow: hidden;
+      background: #131F24;
+    }
+    @media (orientation: portrait) {
+      #splash { --word-width: 78%; }
+    }
+    #splash .wordmark {
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      width: var(--word-width);
+      aspect-ratio: 699 / 229;
+      transform: translate(-50%, -50%);
+      /* Crop the transparent padding from the original 800 × 320 asset. */
+      background: #41534E;
+      mask: url("splash/voxify_wordmark.webp") 45.54% 49.45% / 114.45% 139.74% no-repeat;
+    }
+    #splash.is-settled .wordmark { background: #BEF851; }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .wordmark { background: #BEF851; }
+    }
+    #splash canvas { display: none; width: 100%; height: 100%; }
+    #splash.is-animating canvas { display: block; }
+    #splash.is-animating .wordmark { visibility: hidden; }
+    #startup-status {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      left: 5%;
+      width: 90%;
+      z-index: 1001;
+      color: #E5EDE7;
+      text-align: center;
+      font: 600 15px system-ui, sans-serif;
+    }
+    #startup-status button {
+      margin: 8px auto 0;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #BEF851;
+      color: #131F24;
+      font: inherit;
+      cursor: pointer;
+    }
+    #startup-status button:not([hidden]) { display: block; }
+  </style>
+  <script id="splash-screen-script">
+    function removeSplashFromWeb() {
+      window.voxifyStartup?.finish();
+      const remove = () => {
+        document.getElementById("splash")?.remove();
+        document.body.style.background = "transparent";
+      };
+      // Let the wipe reach 100% before the splash goes away.
+      if (window.voxifySplash) window.voxifySplash.complete(remove);
+      else remove();
+    }
+  </script>
+</head>
+<body>
+  <div id="splash" aria-hidden="true" data-wordmark="splash/voxify_wordmark.webp">
+    <div class="wordmark"></div>
+    <canvas></canvas>
+  </div>
+
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <div id="startup-status">
+    <span id="startup-message" role="status"></span>
+    <button id="startup-retry" type="button" hidden onclick="location.reload()">Повторить</button>
+  </div>
+  <script>
+    (() => {
+      const message = document.getElementById('startup-message');
+      const retry = document.getElementById('startup-retry');
+      let finished = false;
+      let failed = false;
+      const slowTimer = setTimeout(() => {
+        message.textContent = 'Загружаем Voxify…';
+      }, 2500);
+      const failureTimer = setTimeout(() => window.voxifyStartup.fail(), 45000);
+      window.voxifyStartup = {
+        fail(text) {
+          if (finished || failed) return;
+          failed = true;
+          clearTimeout(slowTimer);
+          clearTimeout(failureTimer);
+          message.textContent = text || 'Не удалось загрузить приложение. Проверьте соединение и повторите.';
+          retry.hidden = false;
+        },
+        finish() {
+          finished = true;
+          clearTimeout(slowTimer);
+          clearTimeout(failureTimer);
+          document.getElementById('startup-status')?.remove();
+        }
+      };
+      // Remove obsolete offline workers that retain old code and duplicate downloads.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+          for (const registration of registrations) {
+            const worker = registration.active || registration.waiting || registration.installing;
+            if (worker && new URL(worker.scriptURL).pathname.endsWith('/flutter_service_worker.js')) {
+              registration.unregister();
+            }
+          }
+        }).catch(() => {});
+      }
+    })();
+  </script>
+  <script>
+    // Warm the HTTP cache for Flutter's two large startup resources.
+    (() => {
+      const chromium = typeof ImageDecoder !== 'undefined' &&
+        typeof Intl.v8BreakIterator !== 'undefined' && typeof Intl.Segmenter !== 'undefined';
+      const files = ['main.dart.js', chromium ? 'canvaskit/chromium/canvaskit.wasm' : 'canvaskit/canvaskit.wasm'];
+      const download = async file => {
+        try {
+          const response = await fetch(file);
+          if (!response.ok || !response.body) return;
+          const reader = response.body.getReader();
+          for (;;) {
+            const { done } = await reader.read();
+            if (done) break;
+          }
+        } catch (_) {
+          // Flutter retries the download itself if the preload fails.
+        }
+      };
+      // On GitHub Pages the app and the server have different addresses, and the
+      // server address changes: scripts/windows/update-link.ps1 keeps it in server.json.
+      const findServer = async () => {
+        if (!location.hostname.endsWith('.github.io')) return true;
+        try {
+          const response = await fetch('server.json?t=' + Date.now(), { cache: 'no-store' });
+          const url = new URL((await response.json()).url);
+          if (url.protocol !== 'https:') return false;
+          const health = await fetch(url.origin + '/health/live', { signal: AbortSignal.timeout(15000) });
+          if (!health.ok) return false;
+          window.voxifyServer = url.origin;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      };
+      Promise.all([findServer(), ...files.map(download)]).then(([found]) => {
+        if (!found) {
+          window.voxifyStartup.fail('Сервер Voxify сейчас не отвечает. Попробуйте через несколько минут.');
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js?startup=4';
+        script.onerror = () => window.voxifyStartup.fail();
+        document.body.appendChild(script);
+      });
+    })();
+  </script>
+
+
+
+
+
+</body></html>
